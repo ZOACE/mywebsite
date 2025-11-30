@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="HYAS CREATIVE - High-fidelity, pop-brutalist creative agency.">
+    <title>HYAS CREATIVE | Impact & Speed</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Config -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'opm-red': '#FF1E00',
+              'opm-white': '#FFFFFF',
+              'opm-black': '#000000',
+            },
+            fontFamily: {
+              'hero': ['Anton', 'sans-serif'],
+              'body': ['Manrope', 'sans-serif'],
+            },
+            animation: {
+                'slam': 'slam 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards', // Springy slam
+                'glitch': 'glitch 1s linear infinite',
+                'float': 'float 6s ease-in-out infinite',
+                'slide-in-right': 'slideInRight 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards',
+                'pop': 'pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+            },
+            keyframes: {
+                slam: {
+                    '0%': { transform: 'scale(1.5) translateY(-50px)', opacity: '0', filter: 'blur(10px)' },
+                    '100%': { transform: 'scale(1) translateY(0)', opacity: '1', filter: 'blur(0)' },
+                },
+                slideInRight: {
+                    '0%': { transform: 'translateX(100px)', opacity: '0' },
+                    '100%': { transform: 'translateX(0)', opacity: '1' },
+                },
+                pop: {
+                    '0%': { transform: 'scale(0.8)', opacity: '0' },
+                    '100%': { transform: 'scale(1)', opacity: '1' },
+                },
+                float: {
+                    '0%, 100%': { transform: 'translateY(0)' },
+                    '50%': { transform: 'translateY(-10px)' },
+                },
+                glitch: {
+                    '2%, 64%': { transform: 'translate(2px,0) skew(0deg)' },
+                    '4%, 60%': { transform: 'translate(-2px,0) skew(0deg)' },
+                    '62%': { transform: 'translate(0,0) skew(5deg)' },
+                }
+            }
+          }
+        }
+      }
+    </script>
+    
+    <style>
+      body {
+        background-color: #FF1E00;
+        color: #FFFFFF;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      
+      .noise-bg {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        pointer-events: none; z-index: 50; opacity: 0.05;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      }
+
+      ::selection { background: #FFFFFF; color: #FF1E00; }
+      
+      /* Brutalist Utilities */
+      .brutal-shadow { box-shadow: 8px 8px 0px 0px #000; transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      .brutal-shadow-hover:hover { box-shadow: 16px 16px 0px 0px #000; transform: translate(-4px, -4px); }
+      .brutal-shadow-active:active { box-shadow: 4px 4px 0px 0px #000; transform: translate(2px, 2px); }
+      
+      .text-shadow { text-shadow: 6px 6px 0px rgba(0,0,0,0.2); }
+      .text-shadow-hard { text-shadow: 8px 8px 0px #000; }
+      
+      /* Massive Hero Shadow */
+      .hero-shadow { text-shadow: 1.5vw 1.5vw 0px #000; }
+      
+      /* Scrollbar */
+      ::-webkit-scrollbar { width: 12px; }
+      ::-webkit-scrollbar-track { background: #FF1E00; }
+      ::-webkit-scrollbar-thumb { background: #FFFFFF; border: 3px solid #FF1E00; }
+      ::-webkit-scrollbar-thumb:hover { background: #000; }
+
+      /* Animation Observer Classes */
+      .reveal-slam { opacity: 0; transform: perspective(1000px) rotateX(10deg) scale(0.9); transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+      .reveal-slam.active { opacity: 1; transform: perspective(1000px) rotateX(0) scale(1); }
+
+      .reveal-slide { opacity: 0; transform: translateX(-50px); transition: all 0.6s cubic-bezier(0.215, 0.610, 0.355, 1.000); }
+      .reveal-slide.active { opacity: 1; transform: translateX(0); }
+
+      .reveal-pop { opacity: 0; transform: scale(0.5); transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+      .reveal-pop.active { opacity: 1; transform: scale(1); }
+      
+      /* Stagger Delays */
+      .stagger-1 { transition-delay: 100ms; }
+      .stagger-2 { transition-delay: 200ms; }
+      .stagger-3 { transition-delay: 300ms; }
+      .stagger-4 { transition-delay: 400ms; }
+
+      /* Glitch Effect Helper */
+      .glitch-text:hover {
+        animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+      }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "framer-motion": "https://aistudiocdn.com/framer-motion@^12.23.24",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react-router-dom": "https://aistudiocdn.com/react-router-dom@^7.9.6",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="font-sans">
+
+    <div class="noise-bg"></div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app">
+        <!-- Views will be injected here -->
+    </div>
+
+    <!-- TEMPLATES -->
+    
+    <!-- LANDING PAGE TEMPLATE -->
+    <template id="landing-template">
+        <!-- Hero -->
+        <section class="h-screen w-full flex flex-col items-center justify-center bg-opm-red relative overflow-hidden perspective-1000">
+             <!-- Background Kinetic Text -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 overflow-hidden">
+                <div class="font-hero text-[50vw] text-black leading-none whitespace-nowrap animate-pulse">
+                    POWER
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center justify-center leading-none z-10 w-full animate-slam hover:scale-[1.02] transition-transform duration-500">
+                <h1 class="font-hero text-[24vw] leading-[0.75] tracking-tighter text-opm-white select-none hero-shadow">HYAS</h1>
+                <h1 class="font-hero text-[16vw] leading-[0.75] tracking-tighter text-opm-white select-none hero-shadow z-10 relative">
+                    CREATIVE
+                </h1>
+            </div>
+            
+            <div class="absolute bottom-12 z-20 animate-float">
+                <div class="font-hero text-2xl tracking-[0.2em] text-opm-white uppercase border-4 border-opm-white bg-opm-red px-8 py-3 rotate-2 hover:rotate-0 transition-all duration-300 cursor-default hover:bg-white hover:text-opm-red brutal-shadow-hover">
+                    Scroll for Impact
+                </div>
+            </div>
+        </section>
+
+        <!-- Services -->
+        <section class="w-full min-h-screen py-32 px-4 md:px-12 flex flex-col justify-center bg-opm-red relative z-10">
+            <h2 class="font-hero text-8xl md:text-[10vw] text-opm-white mb-20 tracking-tighter uppercase leading-none reveal-slide text-shadow">
+                Our Arsenal
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Service Cards -->
+                <div onclick="router.navigate('web-dev')" class="reveal-slam stagger-1 group cursor-pointer h-96 bg-opm-white border-[6px] border-black p-6 flex flex-col justify-between brutal-shadow brutal-shadow-hover relative overflow-hidden">
+                    <div class="absolute -right-12 -top-12 w-48 h-48 bg-opm-red rounded-full opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
+                    <div class="absolute top-6 right-6 text-black group-hover:scale-125 group-hover:rotate-12 transition-all duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)]"><i data-lucide="terminal" width="56" height="56"></i></div>
+                    <div class="mt-auto relative z-10">
+                        <h3 class="font-hero text-5xl md:text-6xl text-opm-black leading-[0.85] mb-4 uppercase glitch-text">WEB DEV</h3>
+                        <div class="w-full h-2 bg-black mb-4 group-hover:w-3/4 transition-all duration-500 ease-out origin-left scale-x-100"></div>
+                        <p class="font-body text-opm-black font-extrabold text-lg leading-tight group-hover:translate-x-1 transition-transform">Next-gen web architecture built for speed.</p>
+                    </div>
+                </div>
+
+                <div onclick="router.navigate('app-dev')" class="reveal-slam stagger-2 group cursor-pointer h-96 bg-opm-white border-[6px] border-black p-6 flex flex-col justify-between brutal-shadow brutal-shadow-hover relative overflow-hidden">
+                     <div class="absolute -right-12 -top-12 w-48 h-48 bg-opm-red rounded-full opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
+                    <div class="absolute top-6 right-6 text-black group-hover:scale-125 group-hover:-rotate-12 transition-all duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)]"><i data-lucide="smartphone" width="56" height="56"></i></div>
+                    <div class="mt-auto relative z-10">
+                        <h3 class="font-hero text-5xl md:text-6xl text-opm-black leading-[0.85] mb-4 uppercase glitch-text">APP DEV</h3>
+                        <div class="w-full h-2 bg-black mb-4 group-hover:w-3/4 transition-all duration-500 ease-out origin-left scale-x-100"></div>
+                        <p class="font-body text-opm-black font-extrabold text-lg leading-tight group-hover:translate-x-1 transition-transform">Native-feel cross-platform experiences.</p>
+                    </div>
+                </div>
+
+                <div onclick="router.navigate('ai-app-dev')" class="reveal-slam stagger-3 group cursor-pointer h-96 bg-opm-white border-[6px] border-black p-6 flex flex-col justify-between brutal-shadow brutal-shadow-hover relative overflow-hidden">
+                     <div class="absolute -right-12 -top-12 w-48 h-48 bg-opm-red rounded-full opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
+                    <div class="absolute top-6 right-6 text-black group-hover:scale-125 group-hover:rotate-12 transition-all duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)]"><i data-lucide="brain-circuit" width="56" height="56"></i></div>
+                    <div class="mt-auto relative z-10">
+                        <h3 class="font-hero text-5xl md:text-6xl text-opm-black leading-[0.85] mb-4 uppercase glitch-text">AI APP DEV</h3>
+                        <div class="w-full h-2 bg-black mb-4 group-hover:w-3/4 transition-all duration-500 ease-out origin-left scale-x-100"></div>
+                        <p class="font-body text-opm-black font-extrabold text-lg leading-tight group-hover:translate-x-1 transition-transform">Intelligent systems integration.</p>
+                    </div>
+                </div>
+
+                <div onclick="router.navigate('ui-ux')" class="reveal-slam stagger-4 group cursor-pointer h-96 bg-opm-white border-[6px] border-black p-6 flex flex-col justify-between brutal-shadow brutal-shadow-hover relative overflow-hidden">
+                     <div class="absolute -right-12 -top-12 w-48 h-48 bg-opm-red rounded-full opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
+                    <div class="absolute top-6 right-6 text-black group-hover:scale-125 group-hover:-rotate-12 transition-all duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)]"><i data-lucide="pen-tool" width="56" height="56"></i></div>
+                    <div class="mt-auto relative z-10">
+                        <h3 class="font-hero text-5xl md:text-6xl text-opm-black leading-[0.85] mb-4 uppercase glitch-text">UI/UX</h3>
+                        <div class="w-full h-2 bg-black mb-4 group-hover:w-3/4 transition-all duration-500 ease-out origin-left scale-x-100"></div>
+                        <p class="font-body text-opm-black font-extrabold text-lg leading-tight group-hover:translate-x-1 transition-transform">Radical user-centric design.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Team -->
+        <section class="w-full min-h-screen py-32 px-4 md:px-12 flex flex-col justify-center bg-opm-red overflow-hidden">
+            <div class="flex flex-col items-end mb-24 border-b-8 border-opm-white pb-6 reveal-slide">
+                <h2 class="font-hero text-8xl md:text-[10vw] text-opm-white tracking-tighter uppercase text-right leading-none text-shadow">The Heroes</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <!-- Member 1 -->
+                <div class="relative group reveal-pop stagger-1 perspective-1000">
+                    <div class="relative w-full aspect-[4/5] overflow-hidden border-[6px] border-opm-white bg-black brutal-shadow group-hover:rotate-1 transition-all duration-500 ease-out">
+                        <div class="absolute inset-0 bg-opm-red/20 z-10 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <img src="https://picsum.photos/id/64/600/800" alt="Alex Hyas" class="w-full h-full object-cover grayscale contrast-[1.4] brightness-90 group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 ease-[cubic-bezier(0.25, 0.46, 0.45, 0.94)]">
+                        <div class="absolute bottom-0 left-0 w-full p-6 z-20 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="font-hero text-5xl text-opm-white uppercase tracking-wide leading-none mb-2 drop-shadow-md glitch-text">ALEX HYAS</h3>
+                            <div class="inline-block bg-opm-red px-3 py-1 border-2 border-white transform -rotate-2 group-hover:rotate-0 transition-transform">
+                                <p class="font-body font-black text-white tracking-widest text-sm uppercase">FOUNDER</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Member 2 -->
+                <div class="relative group reveal-pop stagger-2 perspective-1000">
+                    <div class="relative w-full aspect-[4/5] overflow-hidden border-[6px] border-opm-white bg-black brutal-shadow group-hover:-rotate-1 transition-all duration-500 ease-out">
+                         <div class="absolute inset-0 bg-opm-red/20 z-10 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <img src="https://picsum.photos/id/65/600/800" alt="Sara Blade" class="w-full h-full object-cover grayscale contrast-[1.4] brightness-90 group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 ease-[cubic-bezier(0.25, 0.46, 0.45, 0.94)]">
+                        <div class="absolute bottom-0 left-0 w-full p-6 z-20 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="font-hero text-5xl text-opm-white uppercase tracking-wide leading-none mb-2 drop-shadow-md glitch-text">SARA BLADE</h3>
+                            <div class="inline-block bg-opm-red px-3 py-1 border-2 border-white transform -rotate-2 group-hover:rotate-0 transition-transform">
+                                <p class="font-body font-black text-white tracking-widest text-sm uppercase">CREATIVE DIR.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Member 3 -->
+                <div class="relative group reveal-pop stagger-3 perspective-1000">
+                    <div class="relative w-full aspect-[4/5] overflow-hidden border-[6px] border-opm-white bg-black brutal-shadow group-hover:rotate-1 transition-all duration-500 ease-out">
+                         <div class="absolute inset-0 bg-opm-red/20 z-10 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <img src="https://picsum.photos/id/91/600/800" alt="Kenji" class="w-full h-full object-cover grayscale contrast-[1.4] brightness-90 group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 ease-[cubic-bezier(0.25, 0.46, 0.45, 0.94)]">
+                        <div class="absolute bottom-0 left-0 w-full p-6 z-20 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h3 class="font-hero text-5xl text-opm-white uppercase tracking-wide leading-none mb-2 drop-shadow-md glitch-text">KENJI 01</h3>
+                            <div class="inline-block bg-opm-red px-3 py-1 border-2 border-white transform -rotate-2 group-hover:rotate-0 transition-transform">
+                                <p class="font-body font-black text-white tracking-widest text-sm uppercase">AI ARCHITECT</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats -->
+        <section class="w-full py-24 px-4 bg-opm-red text-center relative overflow-hidden">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-y-32 relative z-10">
+                <div class="flex flex-col items-center justify-center reveal-pop">
+                    <span class="font-hero text-8xl md:text-[10rem] leading-none text-opm-white counter text-shadow-hard" data-target="142">0</span>
+                    <h4 class="font-body font-black text-2xl md:text-3xl bg-opm-white text-opm-red px-6 py-2 uppercase transform -rotate-2 inline-block brutal-shadow border-2 border-black hover:scale-110 transition-transform">PROJECTS KILLED</h4>
+                </div>
+                <div class="flex flex-col items-center justify-center reveal-pop stagger-1">
+                    <span class="font-hero text-8xl md:text-[10rem] leading-none text-opm-white counter text-shadow-hard" data-target="18">0</span>
+                    <h4 class="font-body font-black text-2xl md:text-3xl bg-opm-white text-opm-red px-6 py-2 uppercase transform -rotate-2 inline-block brutal-shadow border-2 border-black hover:scale-110 transition-transform">AWARDS WON</h4>
+                </div>
+                <div class="flex flex-col items-center justify-center reveal-pop stagger-2">
+                    <span class="font-hero text-8xl md:text-[10rem] leading-none text-opm-white text-shadow-hard"><span class="counter" data-target="99">0</span>%</span>
+                    <h4 class="font-body font-black text-2xl md:text-3xl bg-opm-white text-opm-red px-6 py-2 uppercase transform -rotate-2 inline-block brutal-shadow border-2 border-black hover:scale-110 transition-transform">HAPPY CLIENTS</h4>
+                </div>
+                <div class="flex flex-col items-center justify-center reveal-pop stagger-3">
+                    <span class="font-hero text-8xl md:text-[10rem] leading-none text-opm-white text-shadow-hard"><span class="counter" data-target="850">0</span>k+</span>
+                    <h4 class="font-body font-black text-2xl md:text-3xl bg-opm-white text-opm-red px-6 py-2 uppercase transform -rotate-2 inline-block brutal-shadow border-2 border-black hover:scale-110 transition-transform">LINES OF CODE</h4>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section class="w-full min-h-[90vh] py-24 px-4 flex flex-col items-center justify-center bg-opm-red relative overflow-hidden">
+             <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5">
+                <span class="font-hero text-[40vw] text-black leading-none animate-pulse">HYAS</span>
+            </div>
+            
+            <div class="z-10 text-center mb-20 reveal-slam">
+                <a href="mailto:hello@hyas.creative" class="group flex flex-col items-center">
+                    <div class="bg-opm-white p-10 md:p-14 rounded-full border-[8px] border-black brutal-shadow group-hover:brutal-shadow-hover transition-all duration-300">
+                        <i data-lucide="mail" class="w-24 h-24 md:w-32 md:h-32 text-opm-red group-hover:rotate-12 transition-transform duration-300 ease-spring"></i>
+                    </div>
+                    <span class="mt-12 font-hero text-4xl md:text-7xl text-opm-white group-hover:text-black group-hover:bg-white px-4 transition-colors duration-300 text-shadow">hello@hyas.creative</span>
+                </a>
+            </div>
+
+            <div class="z-10 flex flex-wrap gap-8 justify-center items-center reveal-pop stagger-1">
+                <a href="#" class="bg-[#25D366] p-5 rounded-full border-4 border-black brutal-shadow hover:scale-125 hover:rotate-6 transition-all duration-300"><i data-lucide="message-circle" class="w-8 h-8 text-white fill-current"></i></a>
+                <a href="#" class="bg-opm-white p-5 rounded-full border-4 border-black brutal-shadow hover:scale-125 hover:-rotate-6 transition-all duration-300"><i data-lucide="twitter" class="w-8 h-8 text-black"></i></a>
+                <a href="#" class="bg-opm-white p-5 rounded-full border-4 border-black brutal-shadow hover:scale-125 hover:rotate-6 transition-all duration-300"><i data-lucide="instagram" class="w-8 h-8 text-black"></i></a>
+                <a href="#" class="bg-opm-white p-5 rounded-full border-4 border-black brutal-shadow hover:scale-125 hover:-rotate-6 transition-all duration-300"><i data-lucide="linkedin" class="w-8 h-8 text-black"></i></a>
+            </div>
+            
+            <footer class="absolute bottom-6 w-full text-center">
+                <p class="text-opm-white/50 font-hero text-lg tracking-widest uppercase animate-bounce">
+                © 2024 HYAS CREATIVE / CLASS S RANK 1
+                </p>
+            </footer>
+        </section>
+    </template>
+
+    <!-- SERVICE DETAIL TEMPLATE -->
+    <template id="service-template">
+        <div class="w-full min-h-screen bg-opm-red text-opm-white pt-24 md:pt-32">
+             <!-- Nav -->
+             <div class="fixed top-0 left-0 w-full p-6 z-40 flex justify-between items-center pointer-events-none">
+                <button onclick="router.navigate('')" class="flex items-center gap-3 group pointer-events-auto cursor-pointer">
+                    <div class="bg-white text-black p-3 rounded-full border-4 border-black group-hover:scale-110 group-hover:rotate-12 transition-all shadow-lg">
+                        <i data-lucide="arrow-left" width="24" height="24"></i>
+                    </div>
+                    <span class="font-hero text-2xl md:text-3xl uppercase tracking-wider text-white text-shadow-sm group-hover:translate-x-2 transition-transform">Back</span>
+                </button>
+            </div>
+
+            <main class="px-4 md:px-12 max-w-7xl mx-auto relative z-10 animate-pop">
+                <!-- Header -->
+                <div class="mb-16 md:mb-24">
+                    <div class="inline-block border-4 border-white px-4 py-1 mb-6 rotate-2 shadow-sm animate-float">
+                        <h3 class="font-body font-black text-lg md:text-2xl uppercase tracking-[0.3em]" id="svc-id">Module // 01</h3>
+                    </div>
+                    <h1 class="font-hero text-[18vw] md:text-[10vw] leading-[0.8] tracking-tighter uppercase text-shadow-hard animate-slide-in-right" id="svc-title">TITLE</h1>
+                    <div class="mt-6 md:mt-8">
+                        <h2 class="font-hero text-3xl md:text-5xl text-black bg-white inline-block px-6 py-2 leading-none transform -rotate-1 border-4 border-black brutal-shadow hover:rotate-1 transition-transform" id="svc-long-title">SUBTITLE</h2>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 mb-32">
+                    <div class="bg-black border-[6px] border-white p-8 md:p-12 shadow-[16px_16px_0px_0px_#FFF] hover:shadow-[24px_24px_0px_0px_#FFF] transition-shadow duration-300">
+                        <div class="mb-8 p-4 bg-opm-red inline-block border-4 border-white rounded-full animate-pulse">
+                            <i id="svc-icon" data-lucide="terminal" width="64" height="64" class="text-white"></i>
+                        </div>
+                        <p class="font-body text-xl md:text-2xl font-bold leading-relaxed text-gray-200" id="svc-details">Details...</p>
+                    </div>
+
+                    <div class="flex flex-col justify-center">
+                        <h3 class="font-hero text-5xl md:text-6xl mb-8 uppercase text-white text-shadow-sm">Dominance Factors</h3>
+                        <ul class="space-y-6" id="svc-benefits">
+                            <!-- Benefits injected here -->
+                        </ul>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </template>
+
+    <script>
+        // --- DATA ---
+        const SERVICES_DATA = {
+            'web-dev': {
+                id: '01',
+                title: 'WEB DEV',
+                longTitle: 'NEXT-GEN ARCHITECTURE',
+                icon: 'terminal',
+                details: "In the digital age, speed is not a luxury, it is survival. We don't just build websites; we construct high-velocity digital fortresses using React and Next.js. Your competition is slow. You will be instant.",
+                benefits: ["Sub-second load times", "SEO Domination", "Global CDN Scaling", "Pixel-Perfect Brutalism"]
+            },
+            'app-dev': {
+                id: '02',
+                title: 'APP DEV',
+                longTitle: 'CROSS-PLATFORM DOMINANCE',
+                icon: 'smartphone',
+                details: "Be in their pocket. 24/7. We engineer mobile applications that feel native, responsive, and addictive. Using Flutter and React Native, we deploy to iOS and Android simultaneously without compromising power.",
+                benefits: ["Native Performance", "Offline Capability", "Push Notification Systems", "Biometric Security"]
+            },
+            'ai-app-dev': {
+                id: '03',
+                title: 'AI APP DEV',
+                longTitle: 'INTELLIGENT SYSTEMS',
+                icon: 'brain-circuit',
+                details: "Static code is dead. The future is adaptive. We integrate state-of-the-art LLMs like Gemini to create applications that think, learn, and converse. Automate your support, generate content, and predict user behavior.",
+                benefits: ["Natural Language Processing", "Automated Workflows", "Predictive Analytics", "Personalized User Journeys"]
+            },
+            'ui-ux': {
+                id: '04',
+                title: 'UI/UX',
+                longTitle: 'RADICAL USER EXPERIENCE',
+                icon: 'pen-tool',
+                details: "Ugly sells if it works. Beautiful sells if it works. We combine the best of both: striking, unforgettable aesthetics with ruthless usability. We design flows that guide users exactly where you want them.",
+                benefits: ["High-Conversion Funnels", "Brand Identity Systems", "Micro-Interactions", "Accessibility First"]
+            }
+        };
+
+        // --- APP LOGIC ---
+        const app = document.getElementById('app');
+        const landingTemplate = document.getElementById('landing-template');
+        const serviceTemplate = document.getElementById('service-template');
+
+        const router = {
+            navigate: (path) => {
+                window.location.hash = path;
+            },
+            handleRoute: () => {
+                const hash = window.location.hash.replace('#', '');
+                window.scrollTo(0, 0);
+                
+                if (hash && SERVICES_DATA[hash]) {
+                    renderService(hash);
+                } else {
+                    renderLanding();
+                }
+            }
+        };
+
+        function renderLanding() {
+            app.innerHTML = '';
+            app.appendChild(landingTemplate.content.cloneNode(true));
+            lucide.createIcons();
+            initObservers();
+            initCounters();
+        }
+
+        function renderService(slug) {
+            const data = SERVICES_DATA[slug];
+            app.innerHTML = '';
+            const clone = serviceTemplate.content.cloneNode(true);
+            
+            // Populate Data
+            clone.getElementById('svc-id').innerText = `Module // ${data.id}`;
+            clone.getElementById('svc-title').innerText = data.title;
+            clone.getElementById('svc-long-title').innerText = data.longTitle;
+            clone.getElementById('svc-details').innerText = data.details;
+            
+            // Icon
+            const iconEl = clone.getElementById('svc-icon');
+            iconEl.setAttribute('data-lucide', data.icon);
+
+            // Benefits
+            const list = clone.getElementById('svc-benefits');
+            data.benefits.forEach((b, i) => {
+                const li = document.createElement('li');
+                li.className = "flex items-center gap-4 group cursor-default reveal-slide stagger-" + ((i % 4) + 1);
+                // Force reveal immediately for service page since main observer might miss dynamic content
+                setTimeout(() => li.classList.add('active'), 100 + (i * 100));
+                
+                li.innerHTML = `
+                    <i data-lucide="check-circle" class="text-black fill-white flex-shrink-0 w-8 h-8 group-hover:scale-125 transition-transform duration-300"></i>
+                    <span class="font-hero text-2xl md:text-4xl uppercase tracking-wide border-b-2 border-transparent group-hover:border-white transition-all group-hover:translate-x-2 duration-300">${b}</span>
+                `;
+                list.appendChild(li);
+            });
+
+            app.appendChild(clone);
+            lucide.createIcons();
+        }
+
+        // --- ANIMATIONS ---
+        function initObservers() {
+            const observerOptions = { threshold: 0.15, rootMargin: "0px 0px -50px 0px" };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.reveal-slam, .reveal-slide, .reveal-pop').forEach(el => observer.observe(el));
+        }
+
+        function initCounters() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const target = parseInt(entry.target.getAttribute('data-target'));
+                        animateValue(entry.target, 0, target, 1500); // Faster duration for punchiness
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            document.querySelectorAll('.counter').forEach(el => observer.observe(el));
+        }
+
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                // EaseOutExpo function for snappy numbers
+                const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+                
+                obj.innerHTML = Math.floor(easeProgress * (end - start) + start);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // --- INITIALIZATION ---
+        window.addEventListener('hashchange', router.handleRoute);
+        // Initial Render
+        router.handleRoute();
+
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
